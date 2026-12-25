@@ -20,6 +20,10 @@ constexpr int KEY_DOWN = 257;
 constexpr int KEY_LEFT = 258;
 constexpr int KEY_RIGHT = 259;
 
+// Drawing area of scenes; twice the classic canvas
+constexpr int SCENE_WIDTH = 1280;
+constexpr int SCENE_HEIGHT = 800;
+
 /**
  * @brief Thrown while waiting when the user closes the window.
  */
@@ -31,7 +35,8 @@ struct QuitRequest
  * @brief Window, keyboard, timing and files.
  *
  * Without Open() it runs headless: waits return at once and keys come from
- * the key source, which is how the tests drive the game.
+ * the key source, which is how the tests drive the game. The window shows
+ * the canvas unless a scene is set, which then draws every frame itself.
  */
 class App
 {
@@ -42,9 +47,16 @@ public:
 	App& operator=(const App&) = delete;
 
 	bool Open(const char* title);
+	bool OpenOffscreen();
 	void SetKeySource(std::function<int()> source);
+	void SetFrameHook(std::function<void(SDL_Surface*)> hook);
+	void SetScene(std::function<void()> draw);
+	SDL_Renderer* Renderer() const;
+	Uint64 Now() const;
 
 	void Delay(int milliseconds);
+	void Animate(int milliseconds,
+		const std::function<void(float)>& step);
 	void WaitMessage(int milliseconds);
 	int WaitKey();
 
@@ -60,11 +72,16 @@ private:
 	void HandleKey(const SDL_KeyboardEvent& event);
 	void ApplyScaling();
 	void Present();
+	void Advance(int milliseconds);
 	std::string SavePath(int slot) const;
 
 	SDL_Window* window = nullptr;
 	SDL_Renderer* renderer = nullptr;
 	SDL_Texture* texture = nullptr;
+	SDL_Surface* offscreen = nullptr;
+	Uint64 virtualTime = 0;                     // Clock without a window
+	std::function<void()> scene;
+	std::function<void(SDL_Surface*)> frameHook;
 	bool integerScale = true;
 	std::deque<int> keys;
 	std::function<int()> keySource;

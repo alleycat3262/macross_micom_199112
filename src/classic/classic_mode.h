@@ -78,7 +78,6 @@ private:
 	bool ReadYesNo(bool* yes);
 	int InputNumber(int row, int col, int digits);
 	int MessageTime() const;
-	void Rumble(int first, int count, int pitch);
 
 	App& app;
 	Canvas& canvas;

@@ -5,6 +5,9 @@
 
 #include <string>
 
+// Length of one Rumble() step
+constexpr int RUMBLE_MS = 55;
+
 /**
  * @brief PC speaker imitation: one square wave voice played from a queue.
  */
@@ -18,6 +21,7 @@ public:
 
 	bool Open();
 	void Tone(double frequency, int milliseconds);
+	void Rumble(int first, int count, int pitch);
 	void Play(const std::string& music);
 	void Stop();
 

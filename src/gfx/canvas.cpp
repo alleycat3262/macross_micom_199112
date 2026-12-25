@@ -4,48 +4,13 @@
 #include <cctype>
 #include <cstdlib>
 
-#include "gfx/font_data.h"
+#include "gfx/glyph.h"
 
 namespace
 {
 
 constexpr int CELL_WIDTH = 8;
-constexpr int CELL_HEIGHT = 16;
-
-/**
- * @brief Decode one UTF-8 character.
- * @param text Valid UTF-8 text.
- * @param pos Read position; moved past the character.
- * @return Code point.
- */
-uint32_t NextCodePoint(const std::string& text, size_t* pos)
-{
-	unsigned char lead = static_cast<unsigned char>(text[(*pos)++]);
-	int extra = lead >= 0xF0 ? 3 : lead >= 0xE0 ? 2 : lead >= 0xC0 ? 1 : 0;
-	uint32_t code = extra == 0 ? lead : lead & (0x3F >> extra);
-	while (extra > 0 && *pos < text.size())
-	{
-		code = (code << 6) |
-			(static_cast<unsigned char>(text[(*pos)++]) & 0x3F);
-		extra--;
-	}
-	return code;
-}
-
-/**
- * @brief Look up a Hangul glyph.
- * @param code Code point.
- * @return Glyph, or nullptr if the font does not have it.
- */
-const HangulGlyph* FindHangul(uint32_t code)
-{
-	const HangulGlyph* end = HANGUL_GLYPHS + HANGUL_COUNT;
-	const HangulGlyph* found = std::lower_bound(HANGUL_GLYPHS, end, code,
-		[](const HangulGlyph& glyph, uint32_t value) {
-			return glyph.code < value;
-		});
-	return found != end && found->code == code ? found : nullptr;
-}
+constexpr int CELL_HEIGHT = GLYPH_HEIGHT;
 
 /**
  * @brief Read an unsigned number from a DRAW string.
@@ -445,22 +410,10 @@ int Canvas::Print(int row, int col, const std::string& text)
 	size_t pos = 0;
 	while (pos < text.size())
 	{
-		uint32_t code = NextCodePoint(text, &pos);
-		int x = (col - 1) * CELL_WIDTH;
-		int y = (row - 1) * CELL_HEIGHT;
-		const HangulGlyph* hangul = FindHangul(code);
-		if (hangul != nullptr)
-		{
-			PrintGlyph(x, y, 2 * CELL_WIDTH, hangul->rows);
-			col += 2;
-			continue;
-		}
-		if (code < ASCII_FIRST || code >= ASCII_FIRST + ASCII_COUNT)
-			code = '?';
-		uint16_t rows[CELL_HEIGHT];
-		std::copy_n(ASCII_GLYPHS[code - ASCII_FIRST], CELL_HEIGHT, rows);
-		PrintGlyph(x, y, CELL_WIDTH, rows);
-		col++;
+		Glyph glyph = FindGlyph(NextCodePoint(text, &pos));
+		PrintGlyph((col - 1) * CELL_WIDTH, (row - 1) * CELL_HEIGHT,
+			glyph.width, glyph.rows.data());
+		col += glyph.width / CELL_WIDTH;
 	}
 	return col;
 }

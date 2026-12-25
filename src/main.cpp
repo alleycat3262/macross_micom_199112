@@ -4,7 +4,47 @@
 #include <random>
 
 #include "classic/classic_mode.h"
+#include "enhanced/enhanced_mode.h"
+#include "enhanced/launcher.h"
 #include "platform/app.h"
+
+namespace
+{
+
+/**
+ * @brief Let the player choose and play modes until leaving.
+ * @param app Open window.
+ */
+void RunModes(App& app)
+{
+	Painter painter(app.Renderer());
+	app.SetScene([&painter]() {
+		painter.TextCentered(SCENE_WIDTH / 2, SCENE_HEIGHT / 2 - 16, 32,
+			"불러오는 중...");
+	});
+	app.Delay(1);
+	ArtSet art(painter);
+	std::random_device random;
+	ModeChoice choice = ModeChoice::ENHANCED;
+	while (true)
+	{
+		choice = ChooseMode(app, painter, art, choice);
+		if (choice == ModeChoice::QUIT)
+			return;
+		if (choice == ModeChoice::ENHANCED)
+		{
+			EnhancedMode mode(app, painter, art, random());
+			mode.Run();
+		}
+		else
+		{
+			ClassicMode mode(app, random());
+			mode.Run();
+		}
+	}
+}
+
+} // namespace
 
 /**
  * @brief Program entry point.
@@ -12,7 +52,7 @@
  */
 int main(int, char*[])
 {
-	SDL_SetAppMetadata("MACROSS", "0.1.0", nullptr);
+	SDL_SetAppMetadata("MACROSS", "0.2.0", nullptr);
 	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "MACROSS",
@@ -29,8 +69,7 @@ int main(int, char*[])
 		{
 			try
 			{
-				ClassicMode mode(app, std::random_device()());
-				mode.Run();
+				RunModes(app);
 			}
 			catch (const QuitRequest&)
 			{

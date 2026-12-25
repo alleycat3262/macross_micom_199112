@@ -9,7 +9,6 @@ namespace
 constexpr int TEXT_COL = 33;
 constexpr int TEXT_WIDTH = 32;
 constexpr int MENU_COUNT = 4;
-constexpr int SOUND_MS = 55;
 constexpr int ENEMY_PITCH = 20;
 constexpr int MAX_SHOWN_FIGHTERS = 5;
 constexpr int GAUGE_TOP = 290;
@@ -590,11 +589,11 @@ void ClassicMode::ShowBlasts(const std::vector<Cell>& blasts, int pitch)
 	{
 		for (int i = 0; i < 4; i++)
 		{
-			Rumble(i, 1, pitch);
+			app.speaker.Rumble(i, 1, pitch);
 			canvas.PutXor(FieldX(cell), FieldY(cell), BLAST);
-			app.Delay(SOUND_MS / 2);
+			app.Delay(RUMBLE_MS / 2);
 			canvas.PutXor(FieldX(cell), FieldY(cell), BLAST);
-			app.Delay(SOUND_MS / 2);
+			app.Delay(RUMBLE_MS / 2);
 		}
 	}
 }
@@ -613,7 +612,7 @@ void ClassicMode::ShowNapalm(Cell from, int direction, int pitch)
 		for (int col = from.col; col >= 0 && col < FIELD_COLS;
 			col += direction)
 		{
-			Rumble(col, 2, pitch);
+			app.speaker.Rumble(col, 2, pitch);
 			for (int row : {from.row - 1, from.row + 1})
 			{
 				if (row >= 0 && row < FIELD_ROWS)
@@ -622,7 +621,7 @@ void ClassicMode::ShowNapalm(Cell from, int direction, int pitch)
 					canvas.PutXor(FieldX(cell), FieldY(cell), FIRE);
 				}
 			}
-			app.Delay(SOUND_MS * 2);
+			app.Delay(RUMBLE_MS * 2);
 		}
 	}
 }
@@ -671,12 +670,12 @@ void ClassicMode::ShowLaunch(const Sprite& ship, int count, bool toRight)
 void ClassicMode::ShowHit(Cell cell, int pitch)
 {
 	const Sprite FLASH = SolidSprite(100, 40);
-	Rumble(0, 16, pitch);
+	app.speaker.Rumble(0, 16, pitch);
 	for (int i = 0; i < 16; i++)
 	{
 		canvas.PutXor(FieldX(cell), FieldY(cell), FLASH);
-		app.Delay(SOUND_MS / 2);
+		app.Delay(RUMBLE_MS / 2);
 		canvas.PutXor(FieldX(cell), FieldY(cell), FLASH);
-		app.Delay(SOUND_MS / 2);
+		app.Delay(RUMBLE_MS / 2);
 	}
 }

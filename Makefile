@@ -29,10 +29,10 @@ GAME := macross$(EXE)
 TEST := test_game$(EXE)
 
 LIB_SRCS := $(wildcard src/core/*.cpp src/gfx/*.cpp src/platform/*.cpp \
-	src/classic/*.cpp)
+	src/classic/*.cpp src/enhanced/*.cpp)
 LIB_OBJS := $(patsubst %.cpp,build/%.o,$(notdir $(LIB_SRCS)))
 
-VPATH := src src/core src/gfx src/platform src/classic tests
+VPATH := src src/core src/gfx src/platform src/classic src/enhanced tests
 
 .PHONY: all test clean
 

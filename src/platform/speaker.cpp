@@ -59,6 +59,22 @@ void Speaker::Tone(double frequency, int milliseconds)
 }
 
 /**
+ * @brief Queue part of the original explosion sound.
+ * @param first First step, starting at 0.
+ * @param count Number of steps.
+ * @param pitch Added to the frequency.
+ */
+void Speaker::Rumble(int first, int count, int pitch)
+{
+	const int STEPS[] = {37, 38, 39, 37, 38, 40, 37, 40, 38, 39,
+		37, 39, 40, 37, 38, 39, 40, 37, 38, 39};
+	for (int i = first; i < first + count; i++)
+	{
+		Tone(STEPS[i % 20] + pitch, RUMBLE_MS);
+	}
+}
+
+/**
  * @brief Queue a tune (PLAY).
  * @param music Upper-case music string using T, O, L, M, P, <, > and notes.
  */

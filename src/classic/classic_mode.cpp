@@ -16,11 +16,7 @@ constexpr int MENU_COUNT = 5;
 constexpr int TEXT_COL = 45;
 constexpr int TEXT_WIDTH = 32;
 constexpr int SAVE_SLOTS = 5;
-constexpr int SOUND_MS = 55;
 constexpr int FLASH_MS = 16;
-
-const int RUMBLE[] = {37, 38, 39, 37, 38, 40, 37, 40, 38, 39,
-	37, 39, 40, 37, 38, 39, 40, 37, 38, 39};
 
 /**
  * @brief Format a number like PRINT does.
@@ -166,20 +162,6 @@ int ClassicMode::MessageTime() const
 }
 
 /**
- * @brief Queue part of the explosion sound.
- * @param first First step, starting at 0.
- * @param count Number of steps.
- * @param pitch Added to the frequency.
- */
-void ClassicMode::Rumble(int first, int count, int pitch)
-{
-	for (int i = first; i < first + count; i++)
-	{
-		app.speaker.Tone(RUMBLE[i % 20] + pitch, SOUND_MS);
-	}
-}
-
-/**
  * @brief Draw the logo.
  */
 void ClassicMode::DrawTitle()
@@ -280,11 +262,11 @@ bool ClassicMode::GameOver()
 		height--;
 		app.Delay(FLASH_MS);
 	}
-	Rumble(0, 20, 0);
+	app.speaker.Rumble(0, 20, 0);
 	for (int size = 80; size <= 320; size += 40)
 	{
 		canvas.Fill(320 - size, 200 - size, 320 + size, 200 + size);
-		app.Delay(SOUND_MS * 2);
+		app.Delay(RUMBLE_MS * 2);
 	}
 	app.WaitMessage(MessageTime());
 	canvas.Print(13, 36, "GAME OVER");
@@ -691,7 +673,7 @@ ClassicMode::Outcome ClassicMode::SnipeCommand()
 		app.WaitMessage(MessageTime());
 		return Outcome::STAY;
 	}
-	Rumble(0, 20, 0);
+	app.speaker.Rumble(0, 20, 0);
 	const Sprite FLASH = SolidSprite(21, 9);
 	for (int i = 0; i < 8; i++)
 	{
@@ -815,7 +797,7 @@ bool ClassicMode::LoadCommand()
 	std::string text;
 	if (app.ReadSave(slot, &text) && game->Deserialize(text))
 		return true;
-	app.speaker.Tone(1000, SOUND_MS);
+	app.speaker.Tone(1000, RUMBLE_MS);
 	MapMessage(22, "<Error:Can't load>");
 	app.WaitMessage(MessageTime());
 	return false;
@@ -849,7 +831,7 @@ ClassicMode::Outcome ClassicMode::EnemyPhase()
 				LoopMs(150));
 			if (step.hit)
 			{
-				Rumble(0, 8, 20);
+				app.speaker.Rumble(0, 8, 20);
 				MapMessage(20, "으으윽 !");
 				app.WaitMessage(MessageTime());
 				MapMessage(20, "함에 적중했습니다 !");

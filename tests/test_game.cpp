@@ -1,6 +1,8 @@
 // Headless checks: rule properties, save files and long random play.
 #include <SDL3/SDL.h>
 
+#include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <random>
 #include <string>
@@ -9,12 +11,12 @@
 
 #include "classic/classic_mode.h"
 #include "core/game.h"
+#include "enhanced/enhanced_mode.h"
 
 namespace
 {
 
-constexpr int WORKERS = 4;
-constexpr int SEEDS_PER_WORKER = 5;
+constexpr int SEEDS = 20;           // Random games for each mode
 
 int failures = 0;
 
@@ -201,9 +203,10 @@ void TestSave()
  * @brief Play with random keys, saving a picture now and then.
  * @param seed Seed for the keys and the game.
  * @param keyCount Number of keys before stopping.
+ * @param enhanced Play the enhanced mode instead of the classic one.
  * @param imageFolder Folder for pictures, or an empty string.
  */
-void RandomPlay(uint32_t seed, int keyCount,
+void RandomPlay(uint32_t seed, int keyCount, bool enhanced,
 	const std::string& imageFolder)
 {
 	const int KEYS[] = {KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT,
@@ -211,6 +214,8 @@ void RandomPlay(uint32_t seed, int keyCount,
 		'y', 'n', KEY_ESCAPE, KEY_BACKSPACE, '0'};
 	std::mt19937 engine(seed);
 	App app;
+	Painter painter(nullptr);
+	ArtSet art(painter);
 	int count = 0;
 	app.SetKeySource([&]() {
 		if (!imageFolder.empty() && count % 10 == 0)
@@ -227,8 +232,16 @@ void RandomPlay(uint32_t seed, int keyCount,
 	{
 		while (true)
 		{
-			ClassicMode mode(app, engine());
-			mode.Run();
+			if (enhanced)
+			{
+				EnhancedMode mode(app, painter, art, engine());
+				mode.Run();
+			}
+			else
+			{
+				ClassicMode mode(app, engine());
+				mode.Run();
+			}
 		}
 	}
 	catch (const QuitRequest&)
@@ -255,13 +268,16 @@ int main(int argc, char* argv[])
 	int low = EvasionPercent(100);
 	std::printf("evasion: %d%% at 1000, %d%% at 100\n", high, low);
 	Check(high >= 23 && high <= 27 && low >= 6 && low <= 9, "evasion");
+	// Leave half of the processor to the user
+	std::atomic<int> next = 0;
 	std::vector<std::thread> workers;
-	for (int worker = 0; worker < WORKERS; worker++)
+	unsigned count = std::max(2u, std::thread::hardware_concurrency() / 2);
+	for (unsigned i = 0; i < count; i++)
 	{
-		workers.emplace_back([worker]() {
-			for (int i = 0; i < SEEDS_PER_WORKER; i++)
+		workers.emplace_back([&next]() {
+			for (int job = next++; job < 2 * SEEDS; job = next++)
 			{
-				RandomPlay(worker * SEEDS_PER_WORKER + i, 20000, "");
+				RandomPlay(job / 2, 20000, job % 2 == 1, "");
 			}
 		});
 	}
@@ -270,7 +286,7 @@ int main(int argc, char* argv[])
 		worker.join();
 	}
 	if (argc > 1)
-		RandomPlay(77, 1500, argv[1]);
+		RandomPlay(77, 1500, false, argv[1]);
 	std::printf("%s\n", failures == 0 ? "all passed" : "FAILED");
 	return failures == 0 ? 0 : 1;
 }

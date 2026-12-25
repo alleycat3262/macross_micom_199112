@@ -9,6 +9,7 @@ namespace
 constexpr int FRAME_MS = 8;
 constexpr int IDLE_MS = 100;
 constexpr int DEFAULT_SCALE = 2;
+constexpr int ANIMATION_CHECKS = 4;     // Frames per animation offscreen
 constexpr uint32_t COLOR_ON = 0xFFE8E8E8;
 constexpr uint32_t COLOR_OFF = 0xFF000000;
 
@@ -23,6 +24,7 @@ App::~App()
 	SDL_DestroyTexture(texture);
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
+	SDL_DestroySurface(offscreen);
 }
 
 /**
@@ -59,6 +61,71 @@ bool App::Open(const char* title)
 }
 
 /**
+ * @brief Draw into memory instead of a window, to check pictures.
+ * @return False on failure; see SDL_GetError().
+ */
+bool App::OpenOffscreen()
+{
+	offscreen = SDL_CreateSurface(SCENE_WIDTH, SCENE_HEIGHT,
+		SDL_PIXELFORMAT_XRGB8888);
+	if (offscreen == nullptr)
+		return false;
+	renderer = SDL_CreateSoftwareRenderer(offscreen);
+	return renderer != nullptr;
+}
+
+/**
+ * @brief Receive every frame that is drawn offscreen.
+ * @param hook Called with the finished picture.
+ */
+void App::SetFrameHook(std::function<void(SDL_Surface*)> hook)
+{
+	frameHook = std::move(hook);
+}
+
+/**
+ * @brief Replace the canvas by a scene of SCENE_WIDTH by SCENE_HEIGHT.
+ * @param draw Draws one frame with Renderer(); empty for the canvas.
+ */
+void App::SetScene(std::function<void()> draw)
+{
+	scene = std::move(draw);
+	if (window == nullptr)
+		return;
+	SDL_SetRenderVSync(renderer, scene ? 1 : 0);
+	ApplyScaling();
+}
+
+/**
+ * @brief Get the renderer for scenes.
+ * @return Renderer, or nullptr when nothing is drawn.
+ */
+SDL_Renderer* App::Renderer() const
+{
+	return renderer;
+}
+
+/**
+ * @brief Get the clock that animations follow.
+ * @return Milliseconds.
+ */
+Uint64 App::Now() const
+{
+	return window != nullptr ? SDL_GetTicks() : virtualTime;
+}
+
+/**
+ * @brief Let time pass without a window.
+ * @param milliseconds Duration.
+ */
+void App::Advance(int milliseconds)
+{
+	virtualTime += milliseconds;
+	if (offscreen != nullptr)
+		Present();
+}
+
+/**
  * @brief Take keys from a function instead of the keyboard.
  * @param source Called whenever the game waits for a key.
  */
@@ -85,6 +152,12 @@ bool SDLCALL App::OnEvent(void* self, SDL_Event* event)
  */
 void App::ApplyScaling()
 {
+	if (scene)
+	{
+		SDL_SetRenderLogicalPresentation(renderer, SCENE_WIDTH,
+			SCENE_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+		return;
+	}
 	SDL_ScaleMode mode = SDL_SCALEMODE_NEAREST;
 #if SDL_VERSION_ATLEAST(3, 4, 0)
 	if (!integerScale)
@@ -101,6 +174,18 @@ void App::ApplyScaling()
  */
 void App::Present()
 {
+	if (scene)
+	{
+		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+		SDL_RenderClear(renderer);
+		scene();
+		SDL_RenderPresent(renderer);
+		if (frameHook && offscreen != nullptr)
+			frameHook(offscreen);
+		return;
+	}
+	if (texture == nullptr)
+		return;
 	void* data = nullptr;
 	int pitch = 0;
 	if (SDL_LockTexture(texture, nullptr, &data, &pitch))
@@ -226,7 +311,10 @@ void App::PumpEvents()
 void App::Delay(int milliseconds)
 {
 	if (window == nullptr)
+	{
+		Advance(milliseconds);
 		return;
+	}
 	Uint64 end = SDL_GetTicks() + milliseconds;
 	do
 	{
@@ -242,13 +330,49 @@ void App::Delay(int milliseconds)
 }
 
 /**
+ * @brief Run an animation; keys pressed meanwhile are dropped.
+ * @param milliseconds Duration.
+ * @param step Called before each frame with the progress; the last call
+ *        always gets 1.
+ */
+void App::Animate(int milliseconds, const std::function<void(float)>& step)
+{
+	if (window == nullptr)
+	{
+		int frames = offscreen != nullptr ? ANIMATION_CHECKS : 1;
+		for (int i = 1; i <= frames; i++)
+		{
+			step(static_cast<float>(i) / frames);
+			Advance(milliseconds / frames);
+		}
+		return;
+	}
+	Uint64 start = SDL_GetTicks();
+	while (true)
+	{
+		Uint64 passed = SDL_GetTicks() - start;
+		bool done = passed >= static_cast<Uint64>(milliseconds);
+		step(done ? 1.0f : static_cast<float>(passed) / milliseconds);
+		PumpEvents();
+		Present();
+		if (done)
+			break;
+		SDL_Delay(1);
+	}
+	keys.clear();
+}
+
+/**
  * @brief Give the player time to read; any key ends the wait early.
  * @param milliseconds Longest duration.
  */
 void App::WaitMessage(int milliseconds)
 {
 	if (window == nullptr)
+	{
+		Advance(milliseconds);
 		return;
+	}
 	keys.clear();
 	Uint64 end = SDL_GetTicks() + milliseconds;
 	while (SDL_GetTicks() < end && keys.empty())
@@ -267,7 +391,11 @@ void App::WaitMessage(int milliseconds)
 int App::WaitKey()
 {
 	if (keySource)
+	{
+		if (offscreen != nullptr)
+			Present();
 		return keySource();
+	}
 	while (true)
 	{
 		PumpEvents();
@@ -278,7 +406,7 @@ int App::WaitKey()
 			return key;
 		}
 		Present();
-		SDL_WaitEventTimeout(nullptr, IDLE_MS);
+		SDL_WaitEventTimeout(nullptr, scene ? FRAME_MS : IDLE_MS);
 	}
 }
 

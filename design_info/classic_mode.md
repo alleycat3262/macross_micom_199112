@@ -10,7 +10,8 @@
 | `src/classic/` | 충실 모드의 화면과 진행 |
 | `tests/` | 창 없이 도는 테스트 |
 
-- 강화 모드는 `src/core/`를 그대로 쓰고 `src/classic/` 자리를 새로 만든다.
+- 강화 모드는 `src/core/`를 그대로 쓰고 화면은 `src/enhanced/`에 따로 있다
+  ([enhanced_mode.md](enhanced_mode.md)).
   `Game`의 함수는 판정을 끝낸 결과를 돌려주고, 화면 쪽은 그 결과를 연출한다.
 - 진행은 원작처럼 위에서 아래로 흐르는 코드다. `App::Delay()`와
   `App::WaitKey()`가 기다리는 동안 창 이벤트를 처리하고, 창을 닫으면
