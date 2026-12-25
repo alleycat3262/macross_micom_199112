@@ -1,0 +1,20 @@
+# Original materials and listings derived from them (copyrighted)
+/original_book/
+/basic_sample/
+/restored_basic/
+*.bas
+*.BAS
+
+# Build outputs
+/build/
+*.o
+*.d
+*.exe
+*.dll
+
+# Save data
+*.mac
+
+# Local settings
+/.claude/settings.local.json
+/.vscode/
