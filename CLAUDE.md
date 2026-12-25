@@ -21,7 +21,7 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 ## 진행 단계
 
 1. 원본 소스 복원 (완료)
-2. **다음 단계** — 충실 모드: 원작 화면과 규칙을 SDL3로 재현
+2. **충실 모드**: 원작 화면과 규칙을 SDL3로 재현 ← 구현됨, 플레이 검증 중
 3. 강화 모드: 충실 모드 위에 고해상도 2D 그래픽 추가
 4. Linux 빌드 및 시험
 
@@ -36,7 +36,8 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 | `restored_basic/` | 복원한 BASIC 소스 (`original/` 원문본, `fixed/` 수정본) | 제외 |
 | `design_info/` | 코딩 규칙, 수정 내역, 분석 문서 | 포함 |
 | `tools/` | BASIC 복원용 Python 스크립트 | 포함 |
-| `src/` | C++ 소스 (예정) | 포함 |
+| `src/`, `tests/` | C++ 소스와 테스트 | 포함 |
+| `third_party/` | 외부 자료의 라이선스 | 포함 |
 
 ## 원본 자료
 
@@ -88,12 +89,14 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 - 충실 모드는 원작의 문구와 언어(영문 메뉴 등)를 유지하되 오타는 고친다.
   예: `Enyme` → `Enemy`, `Weaphon` → `Weapon`, `Efficienty` → `Efficiency`,
   `BARKIRI` → `VALKYRIE`
+- 코드 구조와 원작과 달라진 점은
+  [design_info/classic_mode.md](design_info/classic_mode.md)에 있다.
 - 게임 규칙은 화면 출력과 분리해, 충실 모드와 강화 모드가 같은 규칙 코드를
   쓰게 한다.
 - 원작의 `FOR` 빈 루프 지연은 실제 시간 기준으로 바꾼다. 지연 중에도 창
   이벤트를 처리한다.
-- **화면**: 충실 모드의 논리 해상도는 원작과 같은 640×400. 창 크기는 자유롭게 조절할 수
-  있고, 비율을 유지하며 남는 곳은 여백으로 둔다. 기본은 정수배 확대다.
+- **화면**: 충실 모드의 논리 해상도는 원작과 같은 640×400. 창 크기는
+  자유롭게 조절할 수 있고, 비율을 유지하며 남는 곳은 여백으로 둔다. 기본은 정수배 확대다.
 - **강화 모드 그래픽**: 고해상도 2D. 이미지는 원본 소스의 `DRAW` 문자열과
   스프라이트 `DATA`를 분석해 직접 제작한다. 강화 모드의 해상도는 미정이다.
 - **사운드**: `SOUND`와 `PLAY`를 PC 스피커풍 구형파로 합성한다. 새 BGM은
@@ -112,11 +115,13 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 - 컴파일러: MinGW-w64 g++ 13.2 (PATH에 등록됨), `-std=c++17`
 - 빌드: GNU Make 3.81. Windows/Linux 공용 `Makefile` 하나를 쓰며 3.81에서
   지원하지 않는 문법은 쓰지 않는다. CMake는 쓰지 않는다.
+- 코드를 고친 뒤에는 `make`와 `make test`를 실행한다.
 - SDL3 3.4.16 (Windows x64): `../SDL3/SDL3-3.4.16/x86_64-w64-mingw32/`의
   `include`와 `lib`를 쓴다. `SDL3.dll`은 프로젝트 루트에 있다.
 - 위 SDK는 MinGW 전용이다. Linux에서는 SDL3를 따로 설치한다.
 - 외부 라이브러리는 SDL3만 쓴다. SDL_ttf, SDL_image, SDL_mixer는 쓰지 않는다.
-- 한글은 재배포가 허용된 비트맵 폰트를 내장하고, 라이선스를 함께 기록한다.
+- 한글 폰트는 GNU Unifont(SIL OFL 1.1)를 `src/gfx/font_data.cpp`에 내장했다.
+  이 파일은 `tools/make_font.py`가 만들므로 직접 고치지 않는다.
 - 플랫폼 전용 API 대신 SDL3나 표준 라이브러리를 쓰고, 파일 이름의 대소문자를
   정확히 맞춘다.
 
