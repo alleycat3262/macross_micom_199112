@@ -38,6 +38,7 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 | `tools/` | BASIC 복원용 Python 스크립트 | 포함 |
 | `src/`, `tests/` | C++ 소스와 테스트 | 포함 |
 | `third_party/` | 외부 자료의 라이선스 | 포함 |
+| `screenshot/` | README에 싣는 실행 화면 | 포함 |
 
 ## 원본 자료
 

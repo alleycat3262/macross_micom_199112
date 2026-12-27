@@ -12,6 +12,40 @@
 - **강화 모드**: 고해상도 그래픽과 한글 메뉴
 - **충실 모드**: 원작과 같은 640×400 흑백 화면과 영문 메뉴
 
+## 스크린샷
+
+### 시작 화면
+
+<img src="screenshot/start_screen.png" alt="강화 모드와 충실 모드를 고르는 시작 화면" width="640">
+
+### 충실 모드
+
+**시나리오 선택**
+
+<img src="screenshot/orig_mode_1.png" alt="충실 모드의 시나리오 선택 화면" width="640">
+
+**우주 지도**
+
+<img src="screenshot/orig_mode_2.png" alt="충실 모드의 우주 지도 화면" width="640">
+
+**전투**
+
+<img src="screenshot/orig_mode_3.png" alt="충실 모드의 전투 화면" width="640">
+
+### 강화 모드
+
+**시나리오 선택**
+
+<img src="screenshot/enhance_mode_1.png" alt="강화 모드의 시나리오 선택 화면" width="640">
+
+**우주 지도**
+
+<img src="screenshot/enhance_mode_2.png" alt="강화 모드의 우주 지도 화면" width="640">
+
+**전투**
+
+<img src="screenshot/enhance_mode_3.png" alt="강화 모드의 전투 화면" width="640">
+
 ## 조작
 
 | 키 | 기능 |
