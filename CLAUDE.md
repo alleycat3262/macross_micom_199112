@@ -22,8 +22,8 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 
 1. 원본 소스 복원 (완료)
 2. **충실 모드**: 원작 화면과 규칙을 SDL3로 재현 (완료)
-3. **강화 모드**: 충실 모드 위에 고해상도 2D 그래픽 추가 ← 구현됨, 플레이 검증 중
-4. Linux 빌드 및 시험
+3. **강화 모드**: 충실 모드 위에 고해상도 2D 그래픽 추가 (완료)
+4. Linux 빌드 및 시험 (완료, Ubuntu 22.04에서 빌드, 실행, 테스트 확인)
 
 앞 단계를 마치기 전에 뒤 단계의 기능을 미리 구현하지 않는다.
 
@@ -120,7 +120,8 @@ Windows 버전을 먼저 안정화한 뒤 Linux(VMware의 Ubuntu)에서 빌드·
 - 코드를 고친 뒤에는 `make`와 `make test`를 실행한다.
 - SDL3 3.4.16 (Windows x64): `../SDL3/SDL3-3.4.16/x86_64-w64-mingw32/`의
   `include`와 `lib`를 쓴다. `SDL3.dll`은 프로젝트 루트에 있다.
-- 위 SDK는 MinGW 전용이다. Linux에서는 SDL3를 따로 설치한다.
+- 위 SDK는 MinGW 전용이다. Linux에서는 SDL3를 소스에서 빌드해 설치한다.
+  방법은 [design_info/linux_build.md](design_info/linux_build.md)에 있다.
 - 외부 라이브러리는 SDL3만 쓴다. SDL_ttf, SDL_image, SDL_mixer는 쓰지 않는다.
 - 한글 폰트는 GNU Unifont(SIL OFL 1.1)를 `src/gfx/font_data.cpp`에 내장했다.
   이 파일은 `tools/make_font.py`가 만들므로 직접 고치지 않는다.

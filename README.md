@@ -36,8 +36,8 @@
 | OPTION (설정) | 저장, 불러오기, 메시지 시간, 턴 넘기기 |
 
 전투에서는 `MOVE`(이동), `ATTACK`(공격), `FLEE`(후퇴), `PASS`(대기)를 쓸 수
-있습니다. 빔은 같은 행의
-앞쪽, 네이팜은 바로 위아래 행의 앞쪽에 있는 적에게만 맞습니다.
+있습니다. 빔은 같은 행의 앞쪽, 네이팜은 바로 위아래 행의 앞쪽에 있는 적에게만
+맞습니다.
 
 ## 빌드
 
@@ -45,8 +45,9 @@
   패키지의 위치가 `../SDL3/SDL3-3.4.16/x86_64-w64-mingw32`와 다르면
   `make SDL3_DIR=경로`로 지정합니다. 실행할 때는 `SDL3.dll`이 `macross.exe`와
   같은 폴더에 있어야 합니다.
-- **Linux**: g++, GNU Make, pkg-config, SDL3 개발 패키지가 필요합니다. 아직
-  시험하지 않았습니다.
+- **Linux**: g++, GNU Make, pkg-config, SDL3가 필요합니다. Ubuntu 22.04에서
+  SDL3 3.4.16으로 빌드, 실행, 자동 테스트를 확인했습니다. SDL3 설치 방법은
+  [design_info/linux_build.md](design_info/linux_build.md)에 있습니다.
 
 ```
 make         # 게임 빌드
